@@ -2,7 +2,7 @@
 
 **A reusable CRT code-editor lyric visualizer engine in vanilla JavaScript and CSS, configured for "fallingforyou" by The 1975.**
 
-Built by [ryo-builds](https://github.com/ryo-builds) · **Live Demo:** [ryo-builds.github.io/fallingforyou](https://ryo-builds.github.io/fallingforyou/)
+Built by [evyarcvs](https://github.com/evyarcvs) · **Live Demo:** [evyarcvs.github.io/fallingforyou](https://evyarcvs.github.io/fallingforyou/)
 
 ```text
   fallingforyou.js *   your_coat.ts   smoke.css   between_the_lines.md
@@ -151,4 +151,4 @@ fallingforyou/
 
 ## License
 
-Engine and project code are released under the [MIT License](./LICENSE) by [ryo-builds](https://github.com/ryo-builds). Song lyrics and audio belong to their respective rights holders.
+Engine and project code are released under the [MIT License](./LICENSE) by [ryo-builds](https://github.com/evyarcvs). Song lyrics and audio belong to their respective rights holders.
