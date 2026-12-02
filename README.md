@@ -70,14 +70,14 @@ flowchart LR
 
 Open the live deployment in any modern browser:
 
-**[https://ryo-builds.github.io/fallingforyou/](https://ryo-builds.github.io/fallingforyou/)**
+**[https://evyarcvs.github.io/fallingforyou/](https://evy.arcvs.github.io/fallingforyou/)**
 
 Click or press any key at the `$ node fallingforyou.js` prompt to boot the CRT sequence. To run with synced sound, drag and drop your own `.mp3` clip anywhere onto the browser window before or during playback.
 
 ### 2. Run Locally
 
 ```bash
-git clone https://github.com/ryo-builds/fallingforyou.git
+git clone https://github.com/evy.arcvs/fallingforyou.git
 cd fallingforyou
 ```
 
