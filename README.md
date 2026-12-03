@@ -1,8 +1,6 @@
 # ABOUT YOU // LYRIC CODE
 
-**A reusable CRT code-editor lyric visualizer engine in vanilla JavaScript and CSS, configured for "About You" by The 1975.**
-
-Engine originally built by [evyarcvs](https://github.com/evyarcvs) · Configured for *"About You"* (*Being Funny in a Foreign Language*).
+A monochrome CRT code-editor lyric visualizer for **"About You"** by **The 1975** (*Being Funny in a Foreign Language*) — **forked and adapted from [ryo-builds (`evyarcvs/fallingforyou`)](https://github.com/evyarcvs/fallingforyou)**, changing the featured song from *"fallingforyou"* to *"About You"*.
 
 ```text
   about_you.js *   robbers.ts   falling_for_you.css   somebody_else.md
@@ -22,58 +20,29 @@ Engine originally built by [evyarcvs](https://github.com/evyarcvs) · Configured
 
 ---
 
-## Overview
+## About This Adaptation
 
-**Lyric Code** turns timestamped LRC lyrics into live-typed JavaScript inside a monochrome 3D perspective CRT monitor — complete with human keystroke hesitation, adjacent-key QWERTY typos that pause and backspace themselves, a live-filtering IntelliSense popup populated with song-themed decoys, a floating 3D background photo with depth parallax, a reactive backlit mechanical keyboard, depth-of-field line blur, chromatic aberration trauma shakes, and an interactive post-song terminal sequence before CRT power-down.
+This repository is a fork of [evyarcvs/fallingforyou](https://github.com/evyarcvs/fallingforyou) (keeping the forked repo name `fallingforyou`), adapted to run **"About You"** by **The 1975** as the main experience instead of *"fallingforyou"*.
 
-Zero frameworks. Zero npm packages. Runs directly from `file://` or any static host.
+### What Changed in This Fork
 
-### Engine Capabilities
+- **New Featured Song (`songs/about-you/`):** Swapped the root redirect (`index.html`) from `songs/fallingforyou/` to `songs/about-you/`, choreographing the bridge & hook (`2:58.64` -> `3:34.39`) with custom beat hits, quarter-note pulse, theme keywords (`remember`, `heart`, `miss`, `never`, `about`, `letgo`), song-specific autocomplete decoys, and a melancholic terminal ending (`? do you think i have forgotten? (y/N)` -> `> never`).
+- **Monochrome Aesthetic:** Restyled accents, glitches, highlights, status indicators, and keyboard backlight into a stark black-and-white palette inspired by *Being Funny in a Foreign Language*.
+- **Floating 3D Background Photo (`bgPhoto`):** Extended the engine with an optional floating 3D background photo layer featuring sinusoidal drift, 3D tilt, camera-cut depth parallax, beat-reactive glow, and ending fade-out.
+- **Smooth Audio Envelopes:** Added configurable `fadeIn`, `fadeOutAt`, and `fadeOut` envelopes (`3.5s` fade-in and `9.5s` fade-out) plus custom `typePace` pacing.
 
-- **Procedural AST-Style Lyric Transpiler:** Converts plain lyric lines on the fly into five rotating JavaScript syntactic forms (method calls, object literals, arrow/block bodies, `if (...) return` guards, and `const ... = await` statements) with syntax-highlighted tokens.
-- **Humanized Keystroke & Typo Simulation:** Computes deterministic uneven inter-key intervals (`hash(i, j)`), pauses before delimiters, occasionally hits a physical QWERTY neighbor key with a wavy lint underline, pauses in realization, presses `Backspace`, and corrects the token before the next timestamp.
-- **3D Perspective Camera, Floating Photo & CRT Optics:** Smoothly interpolates across seven cinematography presets (`standard`, `close`, `wide`, `dutch`, `side`, `far`, `warm`) with a drifting 3D `bgPhoto` background layer, trauma-driven rotational shake, split `drop-shadow` chromatic aberration, scanline moire, animated SVG film grain, and drifting foreground lens bokeh.
-- **Dual-Mode Beat Synchronization & Audio Fades:** Drives camera punches, background photo glow, and keyboard underglow from precomputed drum hit maps (`beats` + quarter-note `pulse`) or live Web Audio FFT bass analysis (`AudioContext` + `AnalyserNode`), with smooth `fadeIn` and `fadeOut` envelopes.
-- **Clock Fallback:** Runs the full choreography cleanly on `performance.now()` when no audio file is present, and locks onto `HTMLAudioElement.currentTime` automatically when audio is supplied.
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    subgraph INPUT["Song Definition (window.SONG)"]
-        CFG["Palette, Tabs, Theme Words, Decoys, bgPhoto"] --> ENG["Lyric Code Engine (lyric-code.js)"]
-        LRC["Inline LRC / lyrics.lrc / LRCLIB API"] --> PARSE["LRC Parser + Offset"]
-    end
-
-    subgraph COMPILER["Procedural Code & Keystroke Planner"]
-        PARSE --> AST["toCode() JS Token Generator"]
-        AST --> TYPO["keySteps() QWERTY Neighbor Typos + Timing"]
-    end
-
-    subgraph LOOP["60 FPS Frame Loop (requestAnimationFrame)"]
-        TYPO --> SYNC["Hybrid Clock (Audio currentTime or Perf Timer)"]
-        ENG --> SYNC
-        SYNC --> DOM["Token Renderer + Decoy Autocomplete + Minimap"]
-        SYNC --> CAM["3D Perspective Camera + Floating Photo + Trauma"]
-        SYNC --> KB["Backlit 3D Mechanical Keyboard + Heartbeat HUD"]
-        SYNC --> TERM["Post-Song Terminal Script + CRT Power-Off"]
-    end
-```
+No frameworks, bundlers, or dependencies — runs straight from `file://` or any static host.
 
 ---
 
-## Quick Start
-
-### 1. Run Locally
+## Running Locally
 
 ```bash
 git clone https://github.com/Nunthapop/fallingforyou.git
 cd fallingforyou
 ```
 
-Open `songs/about-you/index.html` (or the root `index.html`, which redirects to `songs/about-you/`) directly in your browser — no local server is required for visual playback or local `file://` audio:
+Open `index.html` (which redirects to `songs/about-you/`) or `songs/about-you/index.html` directly in any modern browser:
 
 ```powershell
 # Windows PowerShell
@@ -88,65 +57,57 @@ open songs/about-you/index.html
 xdg-open songs/about-you/index.html
 ```
 
-Click or press any key at the `$ node about_you.js` prompt to boot the CRT sequence. To run with synced sound, place your audio file in `songs/about-you/` or drag and drop an `.mp3` anywhere onto the browser window before or during playback.
+Click or press any key at the `$ node about_you.js` prompt to boot the CRT sequence.
 
 ---
 
-## Supplying Audio
+## Adding Audio
 
-Copyrighted audio files (`*.mp3`, `*.wav`, `*.m4a`, `*.flac`, `*.ogg`, `*.aac`) are intentionally excluded from this repository via `.gitignore`.
+Audio files (`*.mp3`, `*.wav`, `*.m4a`, `*.flac`, `*.ogg`, `*.aac`) are gitignored and not included in this repository.
 
-The **About You** sequence is timed to the bridge/hook excerpt (`2:58.64` to `3:34.39` of the `5:26` studio recording of *"About You"* by The 1975, with a `3.5s` fade-in and `9.5s` ending fade-out). Supply your own legally obtained audio using either method:
+To watch **"About You"** with synced sound (`5:26` studio version, starting at `2:58.64`):
 
-1. **Local file placement:** Save the full studio track as `songs/about-you/The 1975 - About You (Official).mp3` and open `songs/about-you/index.html` (tweak `offset` in `window.SONG` if your audio feels slightly early or late).
-2. **Live drag-and-drop:** Drag any `.mp3`, `.wav`, `.m4a`, or `.ogg` file directly onto the open browser tab at any point.
+1. **Local file:** Place your legally obtained MP3 at `songs/about-you/The 1975 - About You (Official).mp3` and open `songs/about-you/index.html` (adjust `offset` in `window.SONG` if your audio timing differs slightly).
+2. **Drag & drop:** Drop any `.mp3`, `.wav`, `.m4a`, or `.ogg` file onto the browser window before or during playback.
 
 ---
 
-## Controls & URL Parameters
+## Controls & URL Query
 
 | Input | Action |
 | :--- | :--- |
-| `Click` / `Any Key` | Dismiss initial `$ node about_you.js` gate and trigger CRT boot sequence |
-| `Space` | Pause or resume audio and typing timeline |
-| `Left Arrow` / `Right Arrow` | Seek backward or forward by `5` seconds |
-| `R` | Restart from the `2:58.64` (`178.64s`) CRT lead-in |
-| `F` | Toggle browser fullscreen |
-| `Drag & Drop Audio File` | Attach local audio on the fly and sync to current timestamp |
-| `?t=192` *(URL query)* | Jump immediately to `3:12` (skips CRT boot animation) |
+| `Click` / `Any Key` | Dismiss `$ node about_you.js` gate and boot CRT |
+| `Space` | Pause / resume playback and typing |
+| `Left` / `Right` | Seek backward / forward `5` seconds |
+| `R` | Restart from `2:58.64` (`178.64s`) |
+| `F` | Toggle fullscreen |
+| `Drag & Drop Audio` | Load and sync an audio file live |
+| `?t=192` | Jump straight to `3:12` (skips CRT boot animation) |
 
 ---
 
-## Project Structure & Adding Songs
+## Project Layout
 
 ```text
 fallingforyou/
-├── index.html                                           # Root entry redirect -> songs/about-you/
+├── index.html                                           # Redirects to songs/about-you/
 ├── engine/
-│   ├── lyric-code.css                                   # 3D CRT, floating photo, editor theme, keyboard
-│   └── lyric-code.js                                    # LRC-to-JS transpiler, typo planner, camera rig, audio sync
+│   ├── lyric-code.css                                   # CRT shell, floating bgPhoto, editor & keyboard styles
+│   └── lyric-code.js                                    # Lyric transpiler, typing/typo engine, 3D camera & audio sync
 ├── songs/
 │   ├── about-you/
-│   │   ├── index.html                                   # Active song: window.SONG config, beat map, ending script, LRC
-│   │   └── ab67616d0000b2731f44db452a68e229650a302c.jpg # Floating background cover photo
+│   │   ├── index.html                                   # Active song: "About You" config, beats, LRC, ending
+│   │   └── ab67616d0000b2731f44db452a68e229650a302c.jpg # Floating background photo
 │   └── fallingforyou/
-│       └── index.html                                   # Original "fallingforyou" song configuration
-├── .gitignore                                           # Excludes copyrighted audio formats and OS/editor clutter
-└── LICENSE                                              # MIT License
+│       └── index.html                                   # Original upstream song from ryo-builds
+├── .gitignore                                           # Excludes audio files and OS/editor clutter
+└── LICENSE                                              # MIT License (Copyright ryo-builds)
 ```
-
-### Creating Another Song
-
-1. Create a new folder under `songs/<track-name>/index.html` linking `../../engine/lyric-code.css` and `../../engine/lyric-code.js`.
-2. Define `window.SONG` before loading `lyric-code.js`:
-   - `title`, `artist`, `tabs`, `file`, and `colors` (`accent`, `cursor`, `keys`, `glow`).
-   - Optionally configure `bgPhoto` (`{ src, opacity, blur, grayscale, x, y, size }`) for a 3D floating background photo.
-   - Provide lyrics via inline `lrc: "..."`, a sibling `lyrics.lrc` file, or `lrclib: { artist, track }` for automatic synced-lyric lookup from `lrclib.net`.
-   - Configure `kinds` to trigger chromatic glitches, warm glows, BPM spikes, or lens bokeh bursts whenever specific theme words are typed.
-   - Optionally define `ending` (`mood: "happy" | "sad"` and `script: [...]`) for a post-track terminal sequence, along with `fadeIn`, `fadeOutAt`, and `fadeOut`.
 
 ---
 
-## License
+## Credits & License
 
-Engine and project code are released under the [MIT License](./LICENSE) by [ryo-builds](https://github.com/evyarcvs). Song lyrics, album artwork, and audio belong to their respective rights holders.
+- **Original project & Lyric Code engine:** [ryo-builds (`evyarcvs/fallingforyou`)](https://github.com/evyarcvs/fallingforyou), released under the [MIT License](./LICENSE).
+- **Song adaptation:** Adapted to **"About You"** by The 1975 with monochrome styling, audio fade envelopes, and a 3D floating background photo layer.
+- Song lyrics, audio, and cover photography belong to **The 1975** and their respective rights holders.
