@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Procedural CRT code-editor lyric visualizer for About You, built by ryo-builds."
+    />
+
+    <title>About You · lyric code</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,800;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../engine/lyric-code.css" />
+    <style>
+      .g {
+        text-shadow:
+          -0.06em 0 rgba(255, 255, 255, 0.85),
+          0.06em 0 rgba(160, 160, 160, 0.65);
+      }
+      .typo {
+        text-decoration-color: #d4d4d4;
+      }
+      .ac {
+        background: #0d0d0d;
+        border-color: #2e2e2e;
+      }
+      .ac .it {
+        color: #a3a3a3;
+      }
+      .ac .it i {
+        color: #d4d4d4;
+      }
+      .ac .it.sel {
+        background: #262626;
+        color: #ffffff;
+      }
+      .ac .it b {
+        color: #ffffff;
+      }
+      #tabs span.on {
+        background: #121212;
+        color: #f0f0f0;
+        border-top-color: #ffffff;
+      }
+      #status .hb {
+        color: #ffffff;
+      }
+      #status .hb.beat {
+        text-shadow: 0 0 0.8em #ffffff;
+      }
+      #status .bad {
+        color: #d4d4d4;
+      }
+      #status .good {
+        color: #ffffff;
+      }
+      #kbWrap .k {
+        background: linear-gradient(#161616, #070707);
+        color: #ffffff;
+      }
+      #term .p {
+        color: #ffffff;
+      }
+      #term .white {
+        color: #ffffff;
+        font-weight: 700;
+        text-shadow: 0 0 0.7em rgba(255, 255, 255, 0.65);
+      }
+      #term .ans {
+        color: #ffffff;
+        font-weight: 800;
+        text-shadow: 0 0 0.5em rgba(255, 255, 255, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // Song configuration for the Lyric Code engine (bridge/hook excerpt 2:58.64 -> 3:34.39 of the 5:26 studio MP3).
+      // Synced to "The 1975 - About You (Official).mp3" in this folder (tweak `offset` in seconds if needed),
+      // or drag-and-drop another MP3 onto the window; falls back to the internal clock if no audio is present.
+      window.SONG = {
+        title: "About You",
+        artist: "The 1975",
+        audio: "The%201975%20-%20About%20You%20(Official).mp3",
+        bgPhoto: {
+          src: "ab67616d0000b2731f44db452a68e229650a302c.jpg",
+          opacity: 0.36,
+          blur: 0.7,
+          grayscale: 1,
+          x: 58,
+          y: 45,
+        },
+        start: 178.64,
+        offset: 0, // shift lyric times (+/- seconds) if your audio feels early or late
+        fadeIn: 3.5, // smooth audio fade-in at start (seconds)
+        fadeOutAt: 1.5, // seconds into ending before audio begins fading out
+        fadeOut: 9.5, // smooth audio fade-out duration (dissolves by heartStops at 11s)
+        shake: 0.9,
+        typos: true,
+        typePace: 0.58,
+        colors: {
+          accent: "#ffffff",
+          cursor: "#ffffff",
+          keys: "230,230,230",
+          glow: "255,255,255",
+        },
+        tabs: [
+          "about_you.js",
+          "robbers.ts",
+          "falling_for_you.css",
+          "somebody_else.md",
+        ],
+        file: "about_you.js",
+        problems: "0 forgotten",
+        intro: [
+          {
+            at: -5.625,
+            code: [{ c: "cm", s: "/** about_you.js · The 1975 //" }],
+          },
+          {
+            at: -3.75,
+            code: [
+              { c: "kw", s: "import" },
+              { c: "pu", s: " { " },
+              { c: "key", s: "About you" },
+              { c: "pu", s: " } " },
+              { c: "kw", s: "from" },
+              { c: "pu", s: " " },
+              { c: "str", s: '"./being funny in a foreign language"' },
+              { c: "pu", s: ";" },
+            ],
+          },
+          {
+            at: -1.875,
+            code: [{ c: "cm", s: "// TODO: do you think i have forgotten?" }],
+          },
+        ],
+        kinds: {
+          remember: {
+            words: ["remember", "forgotten"],
+            col: "220,220,220",
+            amt: 0.35,
+            bpm: 8,
+            style: "glow",
+          },
+          heart: {
+            words: ["heart", "surrender"],
+            col: "255,255,255",
+            amt: 0.5,
+            bpm: 16,
+            thump: true,
+          },
+          miss: {
+            words: ["miss", "train", "morning"],
+            col: "195,195,195",
+            amt: 0.4,
+            bpm: 10,
+            style: "glow",
+          },
+          never: {
+            words: ["never", "damn"],
+            col: "235,235,235",
+            amt: 0.38,
+            bpm: 8,
+          },
+          about: {
+            words: ["about"],
+            col: "255,255,255",
+            amt: 0.45,
+            bpm: 14,
+            style: "glow",
+          },
+          letgo: {
+            words: ["go", "let"],
+            col: "210,210,210",
+            amt: 0.48,
+            bpm: 12,
+            thump: true,
+          },
+        },
+        decoys: [
+          "about_you",
+          "alive",
+          "all_i_need_to_hear",
+          "always",
+          "being_funny",
+          "between_lines",
+          "black_and_white",
+          "cant_remember",
+          "carly",
+          "change_of_heart",
+          "damn_thing",
+          "do_you_think",
+          "dont_let_go",
+          "fallingforyou",
+          "find_our_way",
+          "forgotten",
+          "ghost",
+          "go_back",
+          "goodnight",
+          "happiness",
+          "heart_surrender",
+          "hold_on",
+          "i_know_a_place",
+          "in_our_heads",
+          "in_the_end",
+          "in_the_morning",
+          "just_look",
+          "keep_holding",
+          "know_what",
+          "last_train",
+          "let_go",
+          "looking_for_somebody",
+          "made_my_heart",
+          "married_in_our_heads",
+          "memory_leak",
+          "miss_you",
+          "morning_light",
+          "never_forgot",
+          "never_know",
+          "nothing_to_do",
+          "null",
+          "oh_caroline",
+          "on_a_train",
+          "our_way_back",
+          "part_of_the_band",
+          "place_i_go",
+          "pretend",
+          "promise",
+          "recall",
+          "remember_your_face",
+          "robbers",
+          "same_damn_thing",
+          "somebody_else",
+          "something_bout_you",
+          "somewhere",
+          "surrender",
+          "the_1975",
+          "the_morning",
+          "think_about_you",
+          "train_window",
+          "undefined",
+          "unresolved",
+          "wait_and_pretend",
+          "when_we_are_together",
+          "wintering",
+          "you_and_i",
+          "your_eyes",
+          "your_face",
+        ],
+        beats: [
+          [179.27, 0.6],
+          [181.77, 0.65],
+          [184.89, 0.78],
+          [187.39, 0.82],
+          [189.89, 0.88],
+          [192.39, 0.98],
+          [194.89, 0.94],
+          [197.39, 0.88],
+          [199.89, 0.82],
+          [202.39, 0.76],
+          [204.39, 0.96],
+          [206.89, 0.92],
+          [209.39, 0.88],
+          [211.89, 0.95],
+          [213.89, 0.65],
+        ],
+        pulse: { from: 179.265, every: 0.625, glow: 0.28, until: 214.39 },
+        ending: {
+          mood: "sad",
+          after: 0.25,
+          heartStops: 11,
+          fadeAt: 12.5,
+          powerOffAt: 15.5,
+          script: [
+            {
+              at: 0.0,
+              type: "node about_you.js",
+              cps: 12,
+              cls: "cmdline",
+              prompt: true,
+            },
+            {
+              at: 2.0,
+              print: "? do you think i have forgotten?  (y/N)",
+              cls: "cmdline",
+              hit: { amt: 0.22, red: 0.25, col: "230,230,230" },
+              status: '<span class="bad">1 memory unresolved</span>',
+            },
+            { at: 3.6, type: "> never", cps: 4, cls: "ans" },
+            {
+              at: 5.8,
+              print: "still thinking about you...",
+              cls: "white",
+              hit: { amt: 0.3, red: 0.4, col: "255,255,255" },
+              status:
+                '<span class="good" style="color:#ffffff">still thinking about you</span>',
+            },
+            {
+              at: 7.8,
+              type: "// about you...",
+              cps: 7,
+              cls: "cmt",
+              prompt: true,
+            },
+          ],
+        },
+        lrc: `
+[03:04.89] And there was something 'bout you
+[03:07.39] That now I can't remember
+[03:09.89] It's the same damn thing
+[03:12.39] That made my heart surrender
+[03:14.89] And I miss you on a train
+[03:17.39] I miss you in the morning
+[03:19.89] I never know what to think about
+[03:24.39] I think about you
+
+[03:29.39] About you
+
+[03:34.39]`,
+      };
+    </script>
+    <script src="../../engine/lyric-code.js"></script>
+  </body>
+</html>

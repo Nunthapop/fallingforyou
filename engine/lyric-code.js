@@ -19,8 +19,13 @@
   const DECOYS = S.decoys && S.decoys.length ? S.decoys : ["undefined", "null", "return", "await", "promise"];
   const PROBLEMS = S.problems || "0 problems";
   const END = { mood: "sad", script: [], heartStops: 11, fadeAt: 13, powerOffAt: 16, after: 1.6, ...(S.ending || {}) };
+  const FADE_IN = S.fadeIn || 0;
+  const FADE_OUT_AT = S.fadeOutAt ?? END.fadeAt;
+  const FADE_OUT = S.fadeOut ?? 3;
   const OFFSET = S.offset || 0;            // shift all lyric times (seconds) if they feel early/late
   const AUDIO_SRC = S.audio || null;       // optional audio file next to the page: auto-loads, synced (click-to-start gate)
+  const BG_PHOTO = S.bgPhoto ? (typeof S.bgPhoto === "string" ? { src: S.bgPhoto } : S.bgPhoto) : null;
+  const REDUCE_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const BEATS = Array.isArray(S.beats) ? S.beats.map(b => Array.isArray(b) ? b : [b, 1]).sort((a, b) => a[0] - b[0]) : [];   // [[time, strength 0..1], ...]
   const KIND_OF = {};
   for (const [k, v] of Object.entries(KINDS)) v.words.forEach(w => { KIND_OF[w] = k; });
@@ -39,12 +44,19 @@
   root.setProperty("--cursor", COLORS.cursor);
   root.setProperty("--kc", COLORS.keys);
   root.setProperty("--glow", COLORS.glow);
+  if (BG_PHOTO) {
+    if (BG_PHOTO.x != null) root.setProperty("--bgX", typeof BG_PHOTO.x === "number" ? `${BG_PHOTO.x}%` : BG_PHOTO.x);
+    if (BG_PHOTO.y != null) root.setProperty("--bgY", typeof BG_PHOTO.y === "number" ? `${BG_PHOTO.y}%` : BG_PHOTO.y);
+    if (BG_PHOTO.size) root.setProperty("--bgSize", BG_PHOTO.size);
+    if (BG_PHOTO.grayscale != null) root.setProperty("--bgGray", String(BG_PHOTO.grayscale));
+  }
   document.title = `${S.title || "Lyric Code"} · lyric code`;
 
   // ================= page markup =================
   const escAttr = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   document.body.insertAdjacentHTML("afterbegin", `
     <div id="crt"><div id="world">
+      ${BG_PHOTO ? `<div id="bgPhoto" aria-hidden="true"><img src="${escAttr(BG_PHOTO.src)}" alt="" draggable="false" /></div>` : ""}
       <div id="screenGlow"></div>
       <div id="tilt">
         <div id="tabs">${TABS.map((t, i) => `<span class="${i === 0 ? "on" : ""}">${escAttr(t)}</span>`).join("")}</div>
@@ -66,6 +78,13 @@
     <div id="hint">// couldn't load the lyrics<br>// check your internet, or put a <b>lyrics.lrc</b> next to this page</div>
     ${AUDIO_SRC ? `<div id="gate"><span class="p">$</span> node ${escAttr(FILE)}<span class="cursor blink"></span><small>click or press any key to run · drop audio.mp3 to sync sound</small></div>` : ""}`);
   if (AUDIO_SRC) $("crt").classList.add("wait");
+  const bgEl = $("bgPhoto");
+  let bgReady = false, bgFade = 0;
+  if (bgEl) {
+    const img = bgEl.querySelector("img");
+    const show = () => { bgReady = true; };
+    if (img.complete && img.naturalWidth) show(); else img.addEventListener("load", show, { once: true });
+  }
 
   // ================= state =================
   let lines = [], first = 0, last = 0, lyricFirst = 0;
@@ -156,7 +175,10 @@
         steps.push({ n: j + 1, wrong: null, w: 1.8, key: flat[j] });
       } else steps.push({ n: j + 1, wrong: null, w, key: flat[j] });
     }
-    const total = Math.min(gap * 0.66, len * 0.08 + (typoAt >= 0 ? 0.35 : 0), Math.max(len * 0.022, gap * 0.35));
+    const pace = S.typePace ?? 0.35;
+    const cap = S.typePace ? Math.min(0.85, pace + 0.22) : 0.66;
+    const minPerChar = S.typePace ? 0.032 : 0.022;
+    const total = Math.min(gap * cap, len * 0.08 + (typoAt >= 0 ? 0.35 : 0), Math.max(len * minPerChar, gap * pace));
     const sum = steps.reduce((a, s) => a + s.w, 0) || 1;
     let acc = 0;
     steps.forEach(s => { acc += s.w / sum * total; s.t = acc; });
@@ -282,12 +304,22 @@
     return paused ? pausedAt : now() - clockStart;
   }
   function songTime() { return audio && audioLive ? audio.currentTime : clockTime(); }
+  const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  function audioGain(t) {
+    const base = Math.max(0, startTime());
+    const fi = FADE_IN > 0 ? smooth((t - base) / FADE_IN) : 1;
+    const e = t - (last + END.after);
+    const fo = e <= FADE_OUT_AT ? 1 : 1 - smooth((e - FADE_OUT_AT) / Math.max(0.05, FADE_OUT));
+    return Math.max(0, Math.min(1, fi * fo));
+  }
   // the clock runs the silent lead-in (negative time); the audio takes over once the song reaches 0
   function syncAudio() {
     if (!audio || audioLive || paused || !started) return;
     const t = clockTime(), dur = audio.duration || Infinity;
     if (t < 0 || t >= dur - 0.05) return;
+    if (t > 0 && audio.readyState < 1) return;
     audioLive = true;
+    audio.volume = audioGain(t);
     audio.currentTime = t;
     const p = audio.play();
     if (p && p.catch) p.catch(() => { audioLive = false; clockStart = now() - t; audio = null; });   // no audio: keep going on the clock
@@ -296,7 +328,7 @@
     if (!audio) { t = Math.max(startTime(), t); if (paused) pausedAt = t; else clockStart = now() - t; return; }
     t = Math.max(Math.min(0, startTime()), t);
     const wasPaused = audioLive ? audio.paused : paused;
-    audio.pause(); audioLive = false;
+    audio.pause(); audio.volume = audioGain(t); audioLive = false;
     clockStart = now() - t; paused = wasPaused; pausedAt = t;
     syncAudio();
   }
@@ -328,6 +360,9 @@
       gate.remove();
       if (audio) {
         if (!BEATS.length && location.protocol !== "file:") attachAnalyser(audio);
+        const initT = Math.max(0, Number.isFinite(JUMP) ? JUMP : startTime());
+        if (audio.readyState >= 1 && initT > 0) audio.currentTime = initT;
+        audio.volume = audioGain(initT);
         audio.muted = true;
         const p = audio.play();
         const unmute = () => { if (!audioLive) { audio.pause(); audio.currentTime = 0; } audio.muted = false; };
@@ -502,7 +537,11 @@
       }
     });
     term.innerHTML = html;
-    if (e > END.powerOffAt && !fired.has("off")) { fired.add("off"); $("crt").classList.add("off"); }
+    if (e > END.powerOffAt && !fired.has("off")) {
+      fired.add("off");
+      $("crt").classList.add("off");
+      if (audio && audioLive) { audio.pause(); audioLive = false; clockStart = now() - t; }
+    }
   }
 
   // ================= dust + hearts (canvas in front of the lens) =================
@@ -668,6 +707,7 @@
     for (const p in cam) cam[p] += (shot[p] - cam[p]) * k;
     const mood = endE === null ? 0 : Math.min(1, endE / 9);
     const fade = endE === null ? 0 : Math.min(1, Math.max(0, (endE - END.fadeAt) / 3));
+    if (audio && audioLive) audio.volume = audioGain(songTime());
 
     const s = trauma * trauma, ST = T * 28;
     const x = noise(T * 0.35, 4) * 7 + noise(ST, 1) * 30 * s;
@@ -682,6 +722,23 @@
     world.style.filter = (s > 0.01 ? `drop-shadow(${ca}px 0 0 rgba(255,0,50,.45)) drop-shadow(-${ca}px 0 0 rgba(0,220,255,.4)) blur(${(s * 1.6).toFixed(2)}px)` : "") + moodF || "none";
     $("kbWrap").style.opacity = sadEnd ? 1 - Math.min(1, Math.max(0, (endE - 4) / 6)) * 0.9 : 1;
     $("tilt").style.transform = `translate(${cam.x}vw, ${cam.y}vh) scale(${cam.z}) rotateX(${cam.rx}deg) rotateY(${cam.ry}deg) rotateZ(${cam.rz}deg)`;
+    if (bgEl && bgReady) {
+      if (started) bgFade = Math.min(1, bgFade + dt * 0.75);
+      const m = REDUCE_MOTION ? 0 : 1;
+      const fx = m * (Math.sin(T * 0.32 + 1.1) * 18 + Math.cos(T * 0.19) * 8);
+      const fy = m * (Math.sin(T * 0.55) * 14 + Math.cos(T * 0.27) * 6);
+      const frx = m * Math.sin(T * 0.41 + 0.5) * 4.5 + cam.rx * 0.42;
+      const fry = m * Math.cos(T * 0.35) * 6.0 + cam.ry * 0.52;
+      const frz = m * Math.sin(T * 0.23 + 2.0) * 2.4 + cam.rz * 0.38;
+      const fz = 0.96 + (cam.z - 1) * 0.42 + kbGlow * 0.035 + m * Math.sin(T * 0.38) * 0.018;
+      const px = cam.x * 0.42, py = cam.y * 0.42;
+      bgEl.style.transform = `translate(-50%, -50%) translate3d(calc(${px.toFixed(2)}vw + ${fx.toFixed(1)}px), calc(${py.toFixed(2)}vh + ${fy.toFixed(1)}px), -140px) scale(${fz.toFixed(4)}) rotateX(${frx.toFixed(2)}deg) rotateY(${fry.toFixed(2)}deg) rotateZ(${frz.toFixed(2)}deg)`;
+      const baseOp = BG_PHOTO.opacity ?? 0.36;
+      const endFade = sadEnd ? 1 - Math.min(1, Math.max(0, (endE - 3) / 9)) * 0.75 : 1;
+      bgEl.style.opacity = Math.max(0, smooth(bgFade) * (baseOp + kbGlow * 0.14) * endFade).toFixed(3);
+      const baseBlur = BG_PHOTO.blur ?? 0.7;
+      bgEl.style.filter = `blur(${(baseBlur + focus * 0.45).toFixed(2)}px)`;
+    }
     $("glare").style.transform = `translateX(${noise(T * .2, 9) * 4 + cam.ry * .6}%)`;
     $("editor").style.transform = `translateX(${panX}px)`;
     $("editor").style.filter = focus > 0.05 ? `blur(${focus}px)` : "none";

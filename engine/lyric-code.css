@@ -31,6 +31,18 @@ body { margin: 0; overflow: hidden; background: #000; color: var(--fn); font-fam
 
 /* ---------- camera ---------- */
 #world { position: fixed; inset: 0; perspective: 1400px; will-change: transform, filter; }
+#bgPhoto { position: absolute; left: var(--bgX, 58%); top: var(--bgY, 46%);
+  width: var(--bgSize, clamp(260px, min(42vw, 50vh), 500px)); aspect-ratio: 1 / 1;
+  pointer-events: none; will-change: transform, opacity, filter;
+  border-radius: 6px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 28px 90px rgba(0,0,0,.88), 0 0 60px rgba(var(--glow),.1);
+  opacity: 0; }
+#bgPhoto img { width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: contrast(1.08) brightness(.84) grayscale(var(--bgGray, 0)); }
+#bgPhoto::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, transparent 38%, rgba(0,0,0,.58) 100%),
+    linear-gradient(135deg, rgba(255,255,255,.08) 0%, transparent 42%, rgba(0,0,0,.22) 100%); }
 #tilt  { position: absolute; inset: 0; transform-origin: 30% 45%; will-change: transform; }
 #screenGlow { position: absolute; left: -10%; right: -10%; top: 15%; height: 60%; pointer-events: none;
   background: radial-gradient(55% 45% at 38% 50%, rgba(var(--glow),.08), transparent 70%); }
